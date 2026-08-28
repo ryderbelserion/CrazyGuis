@@ -1,0 +1,4 @@
+# The root config section
+root:
+  # The prefix that appears in front of commands!
+  prefix: "<dark_gray>[<red>Crazy<white>Guis<dark_gray>] <reset>"

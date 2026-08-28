@@ -1,0 +1,77 @@
+# The title of the inventory.
+title: "<red>Your Profile!"
+
+# The size of the inventory.
+rows: 3
+
+filler:
+  # Should we fill the inventory?
+  toggle: true
+  # The name of the item.
+  name: ""
+  # The item to fill the inventory with.
+  type: "gray_stained_glass_pane"
+  # The lore of the item.
+  lore: []
+  # The amount to display.
+  amount: 1
+
+buttons:
+  tokens: # the name of the button section.
+    # The name of the item.
+    name: "<green>Tokens"
+    # The item to set.
+    type: "emerald"
+    # The lore of the item.
+    lore:
+      - "<gold>Wallet"
+      - " <red>-> <green>{wallet_balance}"
+      - ""
+      - "<gold>Bank"
+      - " <red>-> <green>{bank_balance}"
+    # The amount to display.
+    amount: 1
+    # The slot in the gui.
+    slot: 14
+    # Other misc settings!
+    settings:
+      # Skull settings
+      hdb: ""
+  date: # the name of the button section.
+    # The name of the item.
+    name: "<red>Information"
+    # The item to set.
+    type: "clock"
+    # The lore of the item.
+    lore:
+      - "<gold>Creation Date"
+      - " <red>⤷ <green>{creation_date}"
+    # The amount to display.
+    amount: 1
+    # The slot in the gui.
+    slot: 12
+    # Other misc settings!
+    settings:
+      # Skull settings
+      hdb: ""
+  profile: # the name of the button section.
+    # The name of the item.
+    name: "<gold>{player}"
+    # The item to set.
+    type: "player_head"
+    # The lore of the item.
+    lore: []
+    # The amount to display.
+    amount: 1
+    # The slot in the gui.
+    slot: 18
+    # Other misc settings!
+    settings:
+      # Skull settings
+      skull:
+        # The player name i.e. ryderbelserion
+        player: "{player}"
+      # A list of components to hide.
+      # https://jd.papermc.io/paper/io/papermc/paper/registry/keys/DataComponentTypeKeys.html, Grab the value from the description without minecraft:
+      hidden-components:
+        - "profile"
