@@ -1,7 +1,6 @@
 package com.ryderbelserion.paper.api.registry.adapters;
 
 import com.ryderbelserion.fusion.api.objects.FusionKey;
-import com.ryderbelserion.common.constants.Messages;
 import com.ryderbelserion.common.api.user.IUser;
 import com.ryderbelserion.common.CoreCraftPlugin;
 import org.bukkit.command.CommandSender;
@@ -39,7 +38,7 @@ public class PaperUserAdapter extends IUser {
 
     @Override
     public @NonNull final FusionKey getLocaleKey() {
-        return this.player == null ? Messages.default_locale : this.locale;
+        return this.player == null ? CoreCraftPlugin.default_locale : this.locale;
     }
 
     @Override

@@ -1,13 +1,15 @@
 package com.ryderbelserion.common;
 
-import com.ryderbelserion.fusion.api.enums.files.enums.FileType;
-import com.ryderbelserion.fusion.core.files.FileManager;
-import com.ryderbelserion.fusion.kyori.FusionKyori;
-import com.ryderbelserion.common.api.adapters.sender.ISenderAdapter;
-import com.ryderbelserion.common.api.registry.MessageImpl;
-import com.ryderbelserion.common.api.registry.interfaces.IContextRegistry;
-import com.ryderbelserion.common.api.registry.interfaces.IUserRegistry;
+import com.ryderbelserion.common.api.adapters.AbstractSenderAdapter;
+import com.ryderbelserion.common.api.registry.AbstractUserRegistry;
 import com.ryderbelserion.common.configs.ConfigManager;
+import com.ryderbelserion.fusion.api.objects.FusionKey;
+import com.ryderbelserion.fusion.files.FileManager;
+import com.ryderbelserion.fusion.files.enums.FileType;
+import com.ryderbelserion.fusion.kyori.FusionKyori;
+import com.ryderbelserion.fusion.kyori.api.mods.ModRegistry;
+import org.jetbrains.annotations.ApiStatus;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -15,80 +17,65 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-public abstract class CoreCraftPlugin {
+public abstract class CoreCraftPlugin<C, S, A extends AbstractSenderAdapter<C, S>, F extends FusionKyori<S>> {
 
     public static final UUID CONSOLE_UUID = new UUID(0, 0);
     public static final String CONSOLE_NAME = "Console";
     public static final String namespace = "crazyguis";
 
-    private final FileManager fileManager;
-    private final FusionKyori fusion;
-    private final Path dataPath;
+    public static final FusionKey default_locale = FusionKey.key(namespace, "default");
 
-    private ConfigManager configManager;
+    protected final ModRegistry modRegistry;
+    protected final FileManager fileManager;
+    protected final Path path;
+    protected final F fusion;
 
-    public CoreCraftPlugin(final FusionKyori fusion) {
+    public CoreCraftPlugin(final F fusion) {
+        this.path = fusion.getDataPath();
         this.fileManager = fusion.getFileManager();
-        this.dataPath = fusion.getDataPath();
+        this.modRegistry = fusion.getModRegistry();
         this.fusion = fusion;
     }
 
-    public abstract IContextRegistry getContextRegistry();
+    public abstract AbstractUserRegistry<C, S, A, F> getUserRegistry();
 
-    public abstract IUserRegistry getUserRegistry();
+    public abstract ConfigManager getConfigManager();
 
-    public abstract ISenderAdapter getSenderAdapter();
+    public abstract A getSenderAdapter(final UUID uuid);
 
-    public abstract FusionKyori getFusion();
+    public abstract A getConsoleAdapter();
 
-    protected MessageImpl messageImpl;
+    public abstract boolean hasPermission(final String permission, final S sender);
+
+    public abstract void loadMessages();
+
+    @ApiStatus.Internal
+    public abstract F getFusion();
 
     public void init() {
-        this.fusion.init();
-
         try {
-            Files.createDirectories(this.dataPath);
+            Files.createDirectories(this.path);
         } catch (final IOException ignored) {}
 
-        this.fileManager.addFolder(this.dataPath.resolve("locale"), FileType.YAML)
-                .addFolder(this.dataPath.resolve("items"), FileType.YAML)
-                .addFolder(this.dataPath.resolve("menus"), FileType.YAML);
+        this.fileManager.addFolder(this.path.resolve("locale"), FileType.YAML)
+                .addFolder(this.path.resolve("items"), FileType.YAML)
+                .addFolder(this.path.resolve("menus"), FileType.YAML);
 
         final List<String> files = new ArrayList<>(List.of(
                 "messages.yml",
                 "config.yml"
         ));
 
-        files.forEach(file -> this.fileManager.addFile(this.dataPath.resolve(file), FileType.YAML));
-
-        this.messageImpl = new MessageImpl(this);
-        this.messageImpl.init();
-
-        this.configManager = new ConfigManager();
-        this.configManager.init();
+        files.forEach(file -> this.fileManager.addFile(this.path.resolve(file), FileType.YAML));
     }
 
-    public void post() {
+    public abstract void reload();
 
-    }
+    public abstract void post();
 
-    public void reload() {
-        this.fileManager.refresh(false).addFolder(this.dataPath.resolve("items"), FileType.YAML)
-                .addFolder(this.dataPath.resolve("menus"), FileType.YAML)
-                .addFolder(this.dataPath.resolve("locale"), FileType.YAML);
+    public abstract void shutdown();
 
-        this.fusion.reload();
-
-        this.messageImpl.reload();
-
-        this.configManager.init();
-    }
-
-    public void shutdown() {
-
-    }
-
-    public final ConfigManager getConfigManager() {
-        return this.configManager;
+    public Path getDataPath() {
+        return this.path;
     }
 }
