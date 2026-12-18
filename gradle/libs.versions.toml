@@ -19,7 +19,7 @@ fusion = "4.73.0" # https://github.com/ryderbelserion/Fusion
 laser = "1.5.0" # https://github.com/ryderbelserion/Laser
 
 # Gradle API
-feather = "0.10.0" # https://github.com/ryderbelserion/Feather
+feather = "0.11.0" # https://github.com/ryderbelserion/Feather
 shadow = "9.6.1" # https://github.com/GradleUp/shadow
 
 [libraries]
